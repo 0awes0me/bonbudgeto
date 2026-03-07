@@ -5,7 +5,6 @@ import { format } from "date-fns";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import type { TransactionWithCategory } from "@/types";
 
@@ -53,7 +52,7 @@ export function RecentTransactions({
                 </p>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <span>
-                    {format(new Date(transaction.date), "MMM d, yyyy")}
+                    {format(new Date(transaction.date), "MMM d")}
                   </span>
                   <span>-</span>
                   <span className="truncate">{transaction.category.name}</span>
@@ -75,12 +74,13 @@ export function RecentTransactions({
           </div>
         ))}
         <div className="pt-1">
-          <Button variant="ghost" size="sm" className="w-full" asChild>
-            <Link href="/transactions">
-              View all transactions
-              <ArrowRight className="size-3.5" data-icon="inline-end" />
-            </Link>
-          </Button>
+          <Link
+            href="/transactions"
+            className="inline-flex w-full items-center justify-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            View all transactions
+            <ArrowRight className="size-3.5" />
+          </Link>
         </div>
       </CardContent>
     </Card>

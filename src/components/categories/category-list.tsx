@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
+import { Plus, Pencil, Trash2, FolderOpen, AlertCircle, RefreshCw } from "lucide-react";
 import type { ApiResponse, CategoryWithCounts } from "@/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,11 +21,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CategoryDialog } from "@/components/categories/category-dialog";
 
 export function CategoryList() {
   const [categories, setCategories] = useState<CategoryWithCounts[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] =
     useState<CategoryWithCounts | null>(null);
@@ -37,15 +39,18 @@ export function CategoryList() {
   const fetchCategories = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const response = await fetch("/api/v1/categories");
       const result: ApiResponse<CategoryWithCounts[]> = await response.json();
 
       if (result.success) {
         setCategories(result.data);
       } else {
+        setError(result.error ?? "Failed to load categories");
         toast.error(result.error);
       }
     } catch {
+      setError("Failed to load categories. Please check your connection and try again.");
       toast.error("Failed to load categories");
     } finally {
       setLoading(false);
@@ -90,14 +95,6 @@ export function CategoryList() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="size-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -113,10 +110,45 @@ export function CategoryList() {
         </Button>
       </div>
 
-      {categories.length === 0 ? (
+      {loading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Card key={i} size="sm">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Skeleton className="size-3 rounded-full" />
+                  <Skeleton className="h-5 w-28" />
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-5 w-16 rounded-full" />
+                  <Skeleton className="h-4 w-24" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : error ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <p className="text-muted-foreground">No categories yet.</p>
+            <AlertCircle className="size-10 text-muted-foreground" />
+            <p className="mt-4 text-sm font-medium">Something went wrong</p>
+            <p className="mt-1 text-sm text-muted-foreground">{error}</p>
+            <Button variant="outline" className="mt-4" onClick={fetchCategories}>
+              <RefreshCw className="size-4" data-icon="inline-start" />
+              Retry
+            </Button>
+          </CardContent>
+        </Card>
+      ) : categories.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <FolderOpen className="size-10 text-muted-foreground" />
+            <p className="mt-4 text-sm font-medium">No categories yet</p>
+            <p className="mt-1 text-center text-sm text-muted-foreground">
+              Create your first category to start organizing your finances.
+            </p>
             <Button variant="outline" className="mt-4" onClick={handleAdd}>
               <Plus className="size-4" data-icon="inline-start" />
               Create your first category

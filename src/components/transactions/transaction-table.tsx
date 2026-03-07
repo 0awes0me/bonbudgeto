@@ -8,8 +8,10 @@ import {
   MoreHorizontal,
   Pencil,
   Trash2,
-  Loader2,
   CalendarIcon,
+  Receipt,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
@@ -54,6 +56,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TransactionDialog } from "@/components/transactions/transaction-dialog";
 
 const LIMIT = 20;
@@ -65,6 +68,7 @@ export function TransactionTable() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   // Filters
   const [typeFilter, setTypeFilter] = useState<string>("ALL");
@@ -100,6 +104,7 @@ export function TransactionTable() {
   const fetchTransactions = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const params = new URLSearchParams();
       params.set("page", String(page));
       params.set("limit", String(LIMIT));
@@ -129,9 +134,11 @@ export function TransactionTable() {
         setTransactions(result.data.transactions);
         setTotal(result.data.total);
       } else {
+        setError(result.error ?? "Failed to load transactions");
         toast.error(result.error);
       }
     } catch {
+      setError("Failed to load transactions. Please check your connection and try again.");
       toast.error("Failed to load transactions");
     } finally {
       setLoading(false);
@@ -203,12 +210,12 @@ export function TransactionTable() {
       </div>
 
       {/* Filter bar */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
         <Select
           value={typeFilter}
           onValueChange={(val) => setTypeFilter(val ?? "ALL")}
         >
-          <SelectTrigger className="w-[130px]">
+          <SelectTrigger className="w-full sm:w-[130px]">
             <SelectValue placeholder="All Types" />
           </SelectTrigger>
           <SelectContent>
@@ -222,7 +229,7 @@ export function TransactionTable() {
           value={categoryFilter}
           onValueChange={(val) => setCategoryFilter(val ?? "ALL")}
         >
-          <SelectTrigger className="w-[180px]">
+          <SelectTrigger className="w-full sm:w-[180px]">
             <SelectValue placeholder="All Categories" />
           </SelectTrigger>
           <SelectContent>
@@ -245,7 +252,7 @@ export function TransactionTable() {
               <Button
                 variant="outline"
                 className={cn(
-                  "w-[150px] justify-start text-left font-normal",
+                  "w-full justify-start text-left font-normal sm:w-[150px]",
                   !startDate && "text-muted-foreground"
                 )}
               />
@@ -273,7 +280,7 @@ export function TransactionTable() {
               <Button
                 variant="outline"
                 className={cn(
-                  "w-[150px] justify-start text-left font-normal",
+                  "w-full justify-start text-left font-normal sm:w-[150px]",
                   !endDate && "text-muted-foreground"
                 )}
               />
@@ -316,12 +323,49 @@ export function TransactionTable() {
 
       {/* Table */}
       {loading ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="size-6 animate-spin text-muted-foreground" />
+        <div className="rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Date</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead className="hidden md:table-cell">Category</TableHead>
+                <TableHead className="hidden md:table-cell">Type</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead className="w-[50px]" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                  <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                  <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-20" /></TableCell>
+                  <TableCell className="hidden md:table-cell"><Skeleton className="h-5 w-16 rounded-full" /></TableCell>
+                  <TableCell className="text-right"><Skeleton className="ml-auto h-4 w-16" /></TableCell>
+                  <TableCell><Skeleton className="size-6" /></TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : error ? (
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-12">
+          <AlertCircle className="size-10 text-muted-foreground" />
+          <p className="mt-4 text-sm font-medium">Something went wrong</p>
+          <p className="mt-1 text-sm text-muted-foreground">{error}</p>
+          <Button variant="outline" className="mt-4" onClick={fetchTransactions}>
+            <RefreshCw className="size-4" data-icon="inline-start" />
+            Retry
+          </Button>
         </div>
       ) : transactions.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-12">
-          <p className="text-muted-foreground">No transactions found.</p>
+          <Receipt className="size-10 text-muted-foreground" />
+          <p className="mt-4 text-sm font-medium">No transactions yet</p>
+          <p className="mt-1 text-center text-sm text-muted-foreground">
+            Start tracking your income and expenses.
+          </p>
           <Button variant="outline" className="mt-4" onClick={handleAdd}>
             <Plus className="size-4" data-icon="inline-start" />
             Add your first transaction
@@ -335,8 +379,8 @@ export function TransactionTable() {
                 <TableRow>
                   <TableHead>Date</TableHead>
                   <TableHead>Description</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Type</TableHead>
+                  <TableHead className="hidden md:table-cell">Category</TableHead>
+                  <TableHead className="hidden md:table-cell">Type</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                   <TableHead className="w-[50px]" />
                 </TableRow>
@@ -352,7 +396,7 @@ export function TransactionTable() {
                         <span className="text-muted-foreground">--</span>
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden md:table-cell">
                       <span className="flex items-center gap-1.5">
                         {transaction.category.icon && (
                           <span>{transaction.category.icon}</span>
@@ -368,7 +412,7 @@ export function TransactionTable() {
                         {transaction.category.name}
                       </span>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden md:table-cell">
                       <Badge
                         variant={
                           transaction.type === "INCOME"
@@ -432,7 +476,7 @@ export function TransactionTable() {
           </div>
 
           {/* Pagination */}
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
             <p className="text-sm text-muted-foreground">
               Showing {(page - 1) * LIMIT + 1}-
               {Math.min(page * LIMIT, total)} of {total} transactions

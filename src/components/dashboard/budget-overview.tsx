@@ -4,12 +4,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import {
-  Progress,
-  ProgressTrack,
-  ProgressIndicator,
-} from "@/components/ui/progress";
 import type { BudgetStatus } from "@/types";
 
 type BudgetOverviewProps = {
@@ -34,7 +28,7 @@ export function BudgetOverview({ budgetStatus }: BudgetOverviewProps) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Budget Overview</CardTitle>
+          <CardTitle>Budget Status</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="py-4 text-center text-sm text-muted-foreground">
@@ -53,10 +47,10 @@ export function BudgetOverview({ budgetStatus }: BudgetOverviewProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Budget Overview</CardTitle>
+        <CardTitle>Budget Status</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {sortedBudgets.map((budget) => {
+        {sortedBudgets.slice(0, 5).map((budget) => {
           const progressColor = getProgressColor(budget.percentage);
 
           return (
@@ -78,11 +72,12 @@ export function BudgetOverview({ budgetStatus }: BudgetOverviewProps) {
                   {budget.percentage}%
                 </span>
               </div>
-              <Progress value={budget.percentage}>
-                <ProgressTrack>
-                  <ProgressIndicator className={progressColor} />
-                </ProgressTrack>
-              </Progress>
+              <div className="relative h-2 w-full overflow-hidden rounded-full bg-muted">
+                <div
+                  className={cn("h-full rounded-full transition-all", progressColor)}
+                  style={{ width: `${Math.min(budget.percentage, 100)}%` }}
+                />
+              </div>
               <p className="text-xs text-muted-foreground">
                 {formatCurrency(budget.spent)} / {formatCurrency(budget.budgeted)}
               </p>
@@ -90,12 +85,13 @@ export function BudgetOverview({ budgetStatus }: BudgetOverviewProps) {
           );
         })}
         <div className="pt-1">
-          <Button variant="ghost" size="sm" className="w-full" asChild>
-            <Link href="/budgets">
-              View all budgets
-              <ArrowRight className="size-3.5" data-icon="inline-end" />
-            </Link>
-          </Button>
+          <Link
+            href="/budgets"
+            className="inline-flex w-full items-center justify-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            View all budgets
+            <ArrowRight className="size-3.5" />
+          </Link>
         </div>
       </CardContent>
     </Card>

@@ -30,7 +30,7 @@ export function SpendingChart({ categoryBreakdown }: SpendingChartProps) {
         </CardHeader>
         <CardContent>
           <p className="py-8 text-center text-sm text-muted-foreground">
-            No expense data for this month.
+            No expenses this month.
           </p>
         </CardContent>
       </Card>
@@ -63,16 +63,19 @@ export function SpendingChart({ categoryBreakdown }: SpendingChartProps) {
             <YAxis
               tick={{ fontSize: 12 }}
               className="fill-muted-foreground"
-              tickFormatter={(value: number) => `$${value}`}
+              tickFormatter={(value) => `$${value}`}
             />
             <Tooltip
-              formatter={(value: number) => [
-                `$${value.toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}`,
-                "Amount",
-              ]}
+              formatter={(value) => {
+                const num = Number(value);
+                return [
+                  `$${num.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}`,
+                  "Amount",
+                ];
+              }}
               contentStyle={{
                 backgroundColor: "hsl(var(--card))",
                 border: "1px solid hsl(var(--border))",

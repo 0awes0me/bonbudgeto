@@ -7,9 +7,11 @@ import {
   Plus,
   Pencil,
   Trash2,
-  Loader2,
   ChevronLeft,
   ChevronRight,
+  PiggyBank,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, BudgetWithCategory } from "@/types";
@@ -34,11 +36,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 import { BudgetDialog } from "@/components/budgets/budget-dialog";
 
 export function BudgetList() {
   const [budgets, setBudgets] = useState<BudgetWithCategory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [currentMonth, setCurrentMonth] = useState(
     format(new Date(), "yyyy-MM")
   );
@@ -54,15 +58,18 @@ export function BudgetList() {
   const fetchBudgets = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const response = await fetch(`/api/v1/budgets?month=${currentMonth}`);
       const result: ApiResponse<BudgetWithCategory[]> = await response.json();
 
       if (result.success) {
         setBudgets(result.data);
       } else {
+        setError(result.error ?? "Failed to load budgets");
         toast.error(result.error);
       }
     } catch {
+      setError("Failed to load budgets. Please check your connection and try again.");
       toast.error("Failed to load budgets");
     } finally {
       setLoading(false);
@@ -148,8 +155,28 @@ export function BudgetList() {
             </p>
           </div>
         </div>
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="size-6 animate-spin text-muted-foreground" />
+        <div className="grid gap-4 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Card key={i} size="sm">
+              <CardContent className="pt-1">
+                <Skeleton className="mb-2 h-3 w-20" />
+                <Skeleton className="h-7 w-28" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Card key={i} size="sm">
+              <CardHeader>
+                <CardTitle><Skeleton className="h-5 w-32" /></CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-2 w-full rounded-full" />
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </div>
     );
@@ -227,10 +254,26 @@ export function BudgetList() {
       )}
 
       {/* Budget cards */}
-      {budgets.length === 0 ? (
+      {error ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <p className="text-muted-foreground">No budgets for this month.</p>
+            <AlertCircle className="size-10 text-muted-foreground" />
+            <p className="mt-4 text-sm font-medium">Something went wrong</p>
+            <p className="mt-1 text-sm text-muted-foreground">{error}</p>
+            <Button variant="outline" className="mt-4" onClick={fetchBudgets}>
+              <RefreshCw className="size-4" data-icon="inline-start" />
+              Retry
+            </Button>
+          </CardContent>
+        </Card>
+      ) : budgets.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <PiggyBank className="size-10 text-muted-foreground" />
+            <p className="mt-4 text-sm font-medium">No budgets set for this month</p>
+            <p className="mt-1 text-center text-sm text-muted-foreground">
+              Create a budget to track your spending.
+            </p>
             <Button variant="outline" className="mt-4" onClick={handleAdd}>
               <Plus className="size-4" data-icon="inline-start" />
               Create your first budget
