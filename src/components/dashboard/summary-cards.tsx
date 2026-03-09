@@ -1,7 +1,7 @@
 "use client";
 
 import { TrendingUp, TrendingDown, Wallet } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 
 type SummaryCardsProps = {
@@ -9,13 +9,6 @@ type SummaryCardsProps = {
   totalExpenses: number;
   balance: number;
 };
-
-function formatCurrency(amount: number): string {
-  return `$${amount.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
 
 export function SummaryCards({
   totalIncome,

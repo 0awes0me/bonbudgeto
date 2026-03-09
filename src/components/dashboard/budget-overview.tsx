@@ -2,20 +2,13 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { BudgetStatus } from "@/types";
 
 type BudgetOverviewProps = {
   budgetStatus: BudgetStatus[];
 };
-
-function formatCurrency(amount: number): string {
-  return `$${amount.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
 
 function getProgressColor(percentage: number): string {
   if (percentage > 90) return "bg-red-500";
