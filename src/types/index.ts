@@ -81,3 +81,16 @@ export type BudgetWithCategory = {
   };
   spent: number;
 };
+
+export type RecurringIncome = {
+  id: string;
+  name: string;
+  amount: number;
+  dayOfMonth: number;
+};
+
+export type UserSettingsDTO = {
+  budgetResetDay: number | null;
+  recurringIncomes: RecurringIncome[];
+  hasGeminiApiKey: boolean;
+};

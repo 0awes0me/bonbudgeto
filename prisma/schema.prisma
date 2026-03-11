@@ -8,14 +8,15 @@ datasource db {
 }
 
 model User {
-  id           String        @id @default(cuid())
+  id           String         @id @default(cuid())
   name         String
-  email        String        @unique
+  email        String         @unique
   passwordHash String
-  createdAt    DateTime      @default(now())
+  createdAt    DateTime       @default(now())
   categories   Category[]
   transactions Transaction[]
   budgets      Budget[]
+  settings     UserSettings?
 }
 
 model Category {
@@ -55,4 +56,15 @@ model Budget {
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([categoryId, month, userId])
+}
+
+model UserSettings {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  budgetResetDay       Int?
+  recurringIncomesJson Json?
+  geminiApiKeyEncrypted String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 }
