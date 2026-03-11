@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { registerSchema } from "@/lib/validations/auth";
+import { logError } from "@/lib/logger";
 
 export async function POST(request: Request) {
   try {
@@ -56,7 +57,10 @@ export async function POST(request: Request) {
       },
       { status: 201 }
     );
-  } catch {
+  } catch (error) {
+    logError("Failed to register user", error, {
+      route: "POST /api/v1/auth/register",
+    });
     return NextResponse.json(
       { success: false, error: "Internal server error" },
       { status: 500 }

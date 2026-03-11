@@ -7,6 +7,7 @@ import {
   ArrowLeftRight,
   Tags,
   Wallet,
+  Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
@@ -16,6 +17,7 @@ const navItems = [
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/categories", label: "Categories", icon: Tags },
   { href: "/budgets", label: "Budgets", icon: Wallet },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function Sidebar() {

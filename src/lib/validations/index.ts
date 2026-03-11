@@ -27,3 +27,10 @@ export {
   type CreateBudgetInput,
   type UpdateBudgetInput,
 } from "./budget";
+
+export {
+  recurringIncomeSchema,
+  userSettingsUpdateSchema,
+  type RecurringIncomeInput,
+  type UserSettingsUpdateInput,
+} from "./settings";

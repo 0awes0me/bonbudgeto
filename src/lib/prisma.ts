@@ -6,10 +6,14 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
+  const url = process.env.TURSO_DATABASE_URL ?? "file:./prisma/dev.db";
+  const authToken = url.startsWith("file:") ? undefined : process.env.TURSO_AUTH_TOKEN;
+
   const adapter = new PrismaLibSql({
-    url: process.env.TURSO_DATABASE_URL!,
-    authToken: process.env.TURSO_AUTH_TOKEN,
+    url,
+    authToken,
   });
+
   return new PrismaClient({ adapter });
 }
 
